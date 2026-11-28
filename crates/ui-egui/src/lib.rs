@@ -26,6 +26,8 @@ pub mod agent_label;
 pub mod ai_connect;
 pub use solidcraft_ui_kit::app_bar;
 pub use solidcraft_ui_kit::blur;
+pub use solidcraft_ui_kit::ribbon::set_touch as ribbon_touch;
+pub use solidcraft_ui_kit::{numeric_fields, numeric_focus};
 pub mod bom_panel;
 mod boundary_curves;
 pub mod broken_view_preview;
@@ -361,6 +363,7 @@ pub mod point_clouds;
 pub mod policy;
 pub mod prefs;
 pub mod prefs_notice;
+pub mod tablet;
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) mod ui_surfaces;
 pub use solidcraft_ui_kit::prefs_window;
@@ -1257,6 +1260,8 @@ pub struct SolveApp {
     pub frame_rate: frame_rate::FrameRate,
     /// The operations under way, in the view's corner ([`operations`]).
     pub operations: operations::Panel,
+    /// Apple Pencil and fingers in the iPad app ([`tablet`]); the iPad app turns it on.
+    pub tablet: tablet::Tablet,
     pub synthetic: Vec<egui::Event>,
     /// Whether this frame's control-channel input began a primary gesture.
     synthetic_primary_press: bool,
@@ -1591,6 +1596,7 @@ impl SolveApp {
             frame_rate: frame_rate::FrameRate::default(),
             portable_prefs: std::sync::Mutex::new(None),
             operations: operations::Panel::default(),
+            tablet: Default::default(),
             synthetic: Vec::new(),
             synthetic_primary_press: false,
             synthetic_mods: egui::Modifiers::default(),
@@ -5535,6 +5541,10 @@ impl SolveApp {
     /// Process a frame with a platform-identified pen-tip release in egui coordinates.
     pub fn raw_input_hook_with_pen(&mut self, raw: &mut egui::RawInput, pen_release: Option<egui::Pos2>) {
         self.pen_release = pen_release;
+        let mut tablet = std::mem::take(&mut self.tablet);
+        let view = self.viewport.rect;
+        tablet.filter(raw, |p| view.is_some_and(|r| r.contains(p)) && !shell::covered(self, p));
+        self.tablet = tablet;
         let later = self.control_click.remap(&mut raw.events);
         self.synthetic_input(raw);
         finite_input(raw);
