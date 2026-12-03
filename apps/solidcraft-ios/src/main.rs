@@ -12,7 +12,11 @@
 mod ai;
 #[cfg(any(target_os = "ios", test))]
 mod ai_data;
-#[cfg(any(target_os = "ios", test))]
+#[cfg(all(any(target_os = "ios", test), feature = "ar"))]
+mod ar;
+/// AR waits for the VR view's pieces (`ar_off.rs`).
+#[cfg(all(any(target_os = "ios", test), not(feature = "ar")))]
+#[path = "ar_off.rs"]
 mod ar;
 mod files;
 #[cfg(target_os = "ios")]
@@ -480,7 +484,9 @@ fn run() -> eframe::Result {
             app.preferences.pencil_mode = false;
             app.preferences.touchscreen_navigation = false;
             if let Some(rs) = &cc.wgpu_render_state {
-                app.set_wgpu(rs, DEPTH_BITS, 0, rs.msaa_samples);
+                // One sample, as before: the iOS app never asked eframe for multisampling, and egui-wgpu no
+                // longer reports a count of its own.
+                app.set_wgpu(rs, DEPTH_BITS, 0, 1);
                 solidcraft_ui_egui::gpu::install_picture_renderer(rs);
             }
             // The app opens on an empty design (no sample part).

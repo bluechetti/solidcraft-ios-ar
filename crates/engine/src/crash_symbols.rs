@@ -11,6 +11,8 @@
 //! Nothing here may panic: it runs inside the panic hook, on a thread that is already unwinding.
 //! A missing, unreadable or mismatched index is not an error for the report: the caller falls
 //! back to the running binary's own symbol table, as an unstripped development build has.
+// iOS names no frames (`symbolize_at`), so the index reader goes unused there.
+#![cfg_attr(target_os = "ios", allow(dead_code))]
 
 use std::io::Read;
 use std::path::PathBuf;
