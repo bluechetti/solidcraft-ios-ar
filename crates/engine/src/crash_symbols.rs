@@ -134,8 +134,16 @@ pub(crate) fn frames() -> Option<Vec<String>> {
     symbolize_at(&index, runtime_base(&index)?)
 }
 
+/// No frames on iOS: the symbol index needs backtrace's addresses, which iOS builds go without
+/// (Cargo.toml), so a report keeps std's own trace.
+#[cfg(target_os = "ios")]
+fn symbolize_at(_index: &Index, _base: usize) -> Option<Vec<String>> {
+    None
+}
+
 /// Names the frames of this process with `index`, for an image loaded at `base`. Frames outside
 /// the executable's text are left out: the index only knows this image.
+#[cfg(not(target_os = "ios"))]
 fn symbolize_at(index: &Index, base: usize) -> Option<Vec<String>> {
     let captured = backtrace::Backtrace::new_unresolved();
     let mut out = Vec::new();
