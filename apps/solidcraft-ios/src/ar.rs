@@ -3217,7 +3217,8 @@ fn ensure_gpu(rs: &egui_wgpu::RenderState) {
             stencil: Default::default(),
             bias: Default::default(),
         }),
-        multisample: wgpu::MultisampleState { count: rs.msaa_samples.max(1), ..Default::default() },
+        // One sample: egui-wgpu draws the window without multisampling (the app never asks for it).
+        multisample: wgpu::MultisampleState { count: 1, ..Default::default() },
         multiview_mask: None,
         cache: None,
     });

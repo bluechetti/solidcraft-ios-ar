@@ -23,7 +23,9 @@ name = "solidcraft-ios"
 path = "src/main.rs"
 
 [features]
-# The AR view: needs the VR view's stereo, joint and view-target pieces (branch xr-vr).
+# The AR view (on by default). Its stereo, joint and second-view pieces come from the VR work; without
+# the feature, `ar_off.rs` stands in.
+default = ["ar"]
 ar = []
 
 [dependencies]

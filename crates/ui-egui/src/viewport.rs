@@ -319,6 +319,8 @@ pub struct ViewportState {
     /// greys out with it.
     pub(crate) corner_ok: bool,
     pub gpu: Option<GpuTarget>,
+    /// The design view for a headset's eyes (#2172): off unless a host shows it there.
+    pub stereo: crate::stereo::Stereo,
     /// The view's pipelines could not be built (the thread compiling them at start failed): the
     /// view says so where the model would be, instead of staying empty (#1210).
     pub gpu_unavailable: bool,
@@ -9871,6 +9873,14 @@ fn show_view(app: &mut SolveApp, ui: &mut egui::Ui) {
     if brush_pointer || picking_pivot || !(hover_frozen && inside) {
         app.viewport.hover = cand.as_ref().map(|c| c.0.clone());
     }
+    // A host's own pointer (a headset's controller, the iPad's Pencil in AR) is at a face: it
+    // lights up as under the mouse, in the window and so in the host's view, which draws the
+    // window's scenes (from VR pull request #18712).
+    if app.viewport.stereo.on
+        && let Some(p) = &app.viewport.stereo.pointed
+    {
+        app.viewport.hover = Some(Hit::Face { body: p.body.clone(), index: p.face, point: Vec3::new(p.point[0], p.point[1], p.point[2]) });
+    }
     wake_centre(app, &hits, hover, &proj);
 
     if !picking_pivot {
@@ -10083,6 +10093,8 @@ fn show_view(app: &mut SolveApp, ui: &mut egui::Ui) {
             motions: joint_motions::motions(app),
             ground: joint_motions::ground(app),
         };
+        // The headset's second view draws this frame's scene too (`stereo`, docs/vr.md).
+        app.viewport.stereo.publish(&frame, proj.cam, [t.viewport_top, t.viewport_bottom]);
         match app.viewport.scene_slot() {
             // A tile is its own paint callback: it does not go through the blur's source.
             Some(slot) => {

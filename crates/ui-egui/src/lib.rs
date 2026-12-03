@@ -480,6 +480,13 @@ pub mod space_mouse_model;
 pub mod space_mouse_offer;
 pub mod stand_up;
 pub(crate) mod verify_job;
+// The view a host shows beside the window (the iPad's AR view, a headset) and the joint maths it
+// works with, from the VR branch (#2172), so iOS AR has them without the headset app.
+pub mod stereo;
+pub mod vr_joints;
+#[cfg(test)]
+mod vr_joints_tests;
+pub mod vr_pick;
 pub use solidcraft_ui_kit::start_page;
 pub mod starting;
 mod status_bar;
